@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware AR - Rebar Prototype</title>
+  <script type="module" src="https://googleapis.com"></script>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f4f4f4; }
+    model-viewer { width: 100vw; height: 85vh; background-color: #e0e0e0; }
+    .controls {
+      height: 15vh; display: flex; align-items: center; justify-content: space-around;
+      background: #1e1e1e; color: white; padding: 0 15px;
+    }
+    button {
+      padding: 12px 18px; font-size: 16px; font-weight: bold;
+      border: none; border-radius: 8px; background: #ff6b00; color: white; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <model-viewer 
+    id="rebarViewer"
+    src="https://modelviewer.dev" 
+    ar 
+    ar-modes="webxr scene-viewer quick-look" 
+    ar-scale="fixed"
+    ar-placement="floor"
+    camera-controls 
+    shadow-intensity="1"
+    alt="3D Hardware Prototype">
+  </model-viewer>
+
+  <div class="controls">
+    <div>
+      <strong>AR Prototype Test</strong><br>
+      <small>Tap AR icon to place on floor</small>
+    </div>
+    <button onclick="toggleOrientation()">Flip Vertical / Horizontal</button>
+  </div>
+
+  <script>
+    const viewer = document.getElementById('rebarViewer');
+    let isVertical = false;
+
+    function toggleOrientation() {
+      isVertical = !isVertical;
+      viewer.orientation = isVertical ? "0deg 0deg 90deg" : "0deg 0deg 0deg";
+    }
+  </script>
+
+</body>
+</html>
