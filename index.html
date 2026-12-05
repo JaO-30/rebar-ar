@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Warehouse AR - Product Visualizer</title>
+  <title>Structural AR - Heavy Hardware Visualizer</title>
   <script>
     const s = document.createElement('script');
     s.type = 'module';
@@ -12,71 +12,78 @@
   </script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: sans-serif; background: #181818; color: white; overflow: hidden; }
-    model-viewer { width: 100vw; height: 73vh; background-color: #e6e6e6; display: block; }
+    body { margin: 0; font-family: sans-serif; background: #141414; color: white; overflow: hidden; }
+    model-viewer { width: 100vw; height: 70vh; background-color: #e4e4e4; display: block; }
 
-    /* Top Warehouse Selector & Dimension Card */
+    /* Top Structural Selector & Live Specs */
     .top-hud {
       position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-      width: 92%; max-width: 420px; z-index: 10;
-      background: rgba(22, 22, 22, 0.92); border-radius: 12px; padding: 10px 14px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      width: 94%; max-width: 440px; z-index: 10;
+      background: rgba(20, 20, 20, 0.92); border-radius: 12px; padding: 10px 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
     }
     .product-select {
       width: 100%; padding: 9px 10px; font-size: 15px; font-weight: bold;
-      border-radius: 8px; border: 1px solid #ff6b00; background: #2b2b2b; color: white;
+      border-radius: 8px; border: 1px solid #ff6b00; background: #262626; color: white;
       margin-bottom: 8px; cursor: pointer;
     }
-    .dim-row { display: flex; justify-content: space-between; font-size: 13px; color: #ddd; }
+    .dim-row { display: flex; justify-content: space-between; font-size: 13px; color: #eee; }
     .dim-row span { color: #ff9800; font-weight: bold; }
     .note-text { font-size: 11px; color: #aaa; margin-top: 4px; }
 
-    /* Big Custom AR Launch Button */
+    /* Floating Camera Quick-Actions (Visible in Preview & WebXR AR) */
+    .viewer-tools {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; width: 94%; max-width: 440px; justify-content: center;
+    }
     .ar-btn {
-      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #007bff; color: white; border: none; border-radius: 30px;
-      padding: 13px 22px; font-size: 15px; font-weight: bold;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.35); cursor: pointer; white-space: nowrap;
+      flex: 2; background: #007bff; color: white; border: none; border-radius: 25px;
+      padding: 12px 16px; font-size: 14px; font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer;
+    }
+    .center-btn {
+      flex: 1; background: rgba(25, 25, 25, 0.9); color: white; border: 1px solid #666;
+      border-radius: 25px; padding: 12px 10px; font-size: 13px; font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer;
     }
 
     /* Bottom Control Panel */
     .controls {
-      height: 27vh; background: #181818; padding: 12px 16px;
+      height: 30vh; background: #141414; padding: 10px 14px;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .variant-label { font-size: 12px; color: #bbb; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .size-group { display: flex; gap: 8px; flex: 1; }
-    .size-btn {
-      flex: 1; padding: 10px 6px; font-size: 14px; font-weight: bold;
-      border: 2px solid #3c3c3c; border-radius: 8px; background: #262626; color: white; cursor: pointer;
+    .section-label { font-size: 11px; color: #aaa; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .row { display: flex; align-items: center; gap: 6px; }
+    .size-group { display: flex; gap: 6px; flex: 1; }
+    .btn {
+      flex: 1; padding: 9px 6px; font-size: 13px; font-weight: bold;
+      border: 1px solid #3c3c3c; border-radius: 8px; background: #242424; color: white; cursor: pointer;
     }
-    .size-btn.active { border-color: #ff6b00; background: #ff6b00; }
-    .flip-btn {
-      padding: 10px 14px; font-size: 14px; font-weight: bold;
-      border: none; border-radius: 8px; background: #3c3c3c; color: white; cursor: pointer;
+    .btn.active { border-color: #ff6b00; background: #ff6b00; }
+    .tool-btn {
+      flex: 1; padding: 9px 8px; font-size: 12px; font-weight: bold;
+      border: 1px solid #444; border-radius: 8px; background: #2c2c2c; color: #f0f0f0; cursor: pointer;
     }
     .hint { text-align: center; font-size: 11px; color: #888; }
   </style>
 </head>
 <body>
 
-  <!-- Top Product Switcher & Live Dimensions -->
+  <!-- Top Structural Product Switcher & Dimensions -->
   <div class="top-hud">
     <select id="itemSelect" class="product-select" onchange="selectProduct(this.value)">
-      <option value="rebar">🔩 Steel Rebar (16mm Deformed) — Structural</option>
-      <option value="sheetpile">🏗️ Steel Sheet Pile (U-Type) — Heavy Structural</option>
-      <option value="chb">🧱 Concrete Hollow Block (CHB) — Masonry</option>
-      <option value="wd40">🥫 WD-40 Multi-Use Spray (382ml) — Shelf Item</option>
-      <option value="screw">🪛 Metal Tek Screw (Hex Head) — Fasteners</option>
+      <option value="rebar">🔩 Deformed Steel Rebar (16mm / 20mm)</option>
+      <option value="sheetpile">🏗️ Steel Sheet Pile (U-Type, 400mm W)</option>
+      <option value="ibeam">🧱 Structural Wide-Flange I-Beam</option>
+      <option value="pipe">🚰 Heavy-Duty PVC / HDPE Pipe (4" Dia)</option>
     </select>
     <div class="dim-row" id="dimDisplay"></div>
     <div class="note-text" id="noteDisplay"></div>
   </div>
 
-  <!-- 3D & AR Viewer -->
+  <!-- 3D & Tap-to-Place AR Viewer -->
   <model-viewer 
-    id="warehouseViewer"
+    id="structuralViewer"
     src="rebar.gltf" 
     ar 
     ar-modes="webxr scene-viewer quick-look" 
@@ -84,105 +91,107 @@
     ar-placement="floor"
     camera-controls 
     shadow-intensity="1"
-    alt="Warehouse Hardware 3D Model">
+    alt="Structural Hardware 3D Model">
 
-    <button slot="ar-button" class="ar-btn">
-      📷 Point Camera at Surface (1:1 AR)
-    </button>
+    <div class="viewer-tools">
+      <button slot="ar-button" class="ar-btn">
+        📷 Tap Point on Ground (1:1 AR)
+      </button>
+      <button type="button" class="center-btn" onclick="lockToCenter()">
+        🎯 Lock Center
+      </button>
+    </div>
   </model-viewer>
 
-  <!-- Bottom Dynamic Size & Orientation Controls -->
+  <!-- Bottom Cut-Length & Edge Alignment Controls -->
   <div class="controls">
     <div>
-      <div class="variant-label" id="variantLabel">Select Available Stock Size:</div>
+      <div class="section-label">1. Select Stock Length:</div>
+      <div class="size-group" id="sizeButtons"></div>
+    </div>
+
+    <div>
+      <div class="section-label">2. Edge & Surface Alignment:</div>
       <div class="row">
-        <div class="size-group" id="sizeButtons"></div>
-        <button class="flip-btn" onclick="toggleOrientation()">↻ Flip H / V</button>
+        <button class="tool-btn" onclick="snapEdgeAngle()" id="angleBtn">📐 Edge Angle: 0°</button>
+        <button class="tool-btn" onclick="toggleSurfaceMode()" id="surfaceBtn">Floor / Ground</button>
+        <button class="tool-btn" onclick="toggleOrientation()" id="orientBtn">↻ Horizontal</button>
       </div>
     </div>
-    <div class="hint">
-      True 1:1 Warehouse Scale • Drag to rotate • Pinch to zoom
+
+    <div class="hint" id="arHint">
+      In AR: Aim target ring at ground/edge & tap to place • Drag to slide along edge
     </div>
   </div>
 
   <script>
-    const viewer = document.getElementById('warehouseViewer');
+    const viewer = document.getElementById('structuralViewer');
     const dimDisplay = document.getElementById('dimDisplay');
     const noteDisplay = document.getElementById('noteDisplay');
     const sizeButtons = document.getElementById('sizeButtons');
-    const variantLabel = document.getElementById('variantLabel');
+    const angleBtn = document.getElementById('angleBtn');
+    const surfaceBtn = document.getElementById('surfaceBtn');
+    const orientBtn = document.getElementById('orientBtn');
 
-    // Warehouse Inventory Database (Add new .glb files & sizes here anytime)
+    // Heavy Structural Catalog Only
     const catalog = {
       rebar: {
         model: "rebar.gltf",
-        label: "Cut Length (Meters):",
-        note: "Category: Long Structural • Standard Grade 40/60",
+        note: "Grade 40 / 60 Deformed Bar • Ideal for slab & column layout check",
         variants: [
-          { name: "2m", dims: "L: 2.0m | Dia: 16mm", scale: "0.13 0.13 0.333" },
-          { name: "4m", dims: "L: 4.0m | Dia: 16mm", scale: "0.13 0.13 0.667" },
-          { name: "6m", dims: "L: 6.0m | Dia: 16mm", scale: "0.13 0.13 1.0", default: true }
+          { name: "2m", dims: "L: 2.0m | Dia: 16mm", scale: "0.15 0.15 0.333" },
+          { name: "4m", dims: "L: 4.0m | Dia: 16mm", scale: "0.15 0.15 0.667" },
+          { name: "6m", dims: "L: 6.0m | Dia: 16mm", scale: "0.15 0.15 1.0", default: true },
+          { name: "9m", dims: "L: 9.0m | Dia: 16mm", scale: "0.15 0.15 1.5" },
+          { name: "12m", dims: "L: 12.0m | Dia: 16mm", scale: "0.15 0.15 2.0" }
         ]
       },
       sheetpile: {
         model: "rebar.gltf",
-        label: "Sheet Pile Length:",
-        note: "Category: Heavy Structural • 400mm Effective Width",
+        note: "U-Type Steel Sheet Pile • 400mm effective width per pile",
         variants: [
-          { name: "6m", dims: "L: 6.0m | W: 0.40m", scale: "3.2 0.6 1.0", default: true },
-          { name: "9m", dims: "L: 9.0m | W: 0.40m", scale: "3.2 0.6 1.5" },
-          { name: "12m", dims: "L: 12.0m | W: 0.40m", scale: "3.2 0.6 2.0" }
+          { name: "6m", dims: "L: 6.0m | W: 0.40m", scale: "3.2 0.8 1.0", default: true },
+          { name: "9m", dims: "L: 9.0m | W: 0.40m", scale: "3.2 0.8 1.5" },
+          { name: "12m", dims: "L: 12.0m | W: 0.40m", scale: "3.2 0.8 2.0" }
         ]
       },
-      chb: {
+      ibeam: {
         model: "rebar.gltf",
-        label: "Block Thickness:",
-        note: "Category: Masonry • Standard 40cm × 20cm (12.5 pcs / m²)",
+        note: "Wide-Flange Structural Steel Beam • 200mm × 100mm profile",
         variants: [
-          { name: '4" (10cm)', dims: "40cm × 20cm × 10cm", scale: "0.8 1.6 0.067" },
-          { name: '5" (12.5cm)', dims: "40cm × 20cm × 12.5cm", scale: "1.0 1.6 0.067" },
-          { name: '6" (15cm)', dims: "40cm × 20cm × 15cm", scale: "1.2 1.6 0.067", default: true }
+          { name: "3m", dims: "L: 3.0m | H: 0.20m", scale: "0.8 1.6 0.5" },
+          { name: "6m", dims: "L: 6.0m | H: 0.20m", scale: "0.8 1.6 1.0", default: true },
+          { name: "9m", dims: "L: 9.0m | H: 0.20m", scale: "0.8 1.6 1.5" }
         ]
       },
-      wd40: {
+      pipe: {
         model: "rebar.gltf",
-        label: "Stock Packaging:",
-        note: "Category: Small Shelf Item • Place on table/hand at 1:1 scale",
+        note: "Schedule 40 Heavy-Duty Pipe • 110mm (4-inch) outer diameter",
         variants: [
-          { name: "382ml Can (1:1)", dims: "H: 20.0cm | Dia: 6.6cm", scale: "0.53 0.53 0.033", default: true }
-        ]
-      },
-      screw: {
-        model: "rebar.gltf",
-        label: "Fastener Length:",
-        note: "Category: Fasteners • #12 Hex Washer Self-Drilling",
-        variants: [
-          { name: '1" (25mm)', dims: "L: 25mm | Head: 8mm", scale: "0.06 0.06 0.0042" },
-          { name: '1.5" (38mm)', dims: "L: 38mm | Head: 8mm", scale: "0.06 0.06 0.0063", default: true },
-          { name: '2" (50mm)', dims: "L: 50mm | Head: 8mm", scale: "0.06 0.06 0.0083" }
+          { name: "3m", dims: "L: 3.0m | Dia: 110mm", scale: "0.88 0.88 0.5" },
+          { name: "6m", dims: "L: 6.0m | Dia: 110mm", scale: "0.88 0.88 1.0", default: true }
         ]
       }
     };
 
-    let isVertical = false;
-    let currentProductKey = "rebar";
     let currentVariant = null;
+    let isVertical = false;
+    let isWallEdge = false;
+    const snapAngles =;
+    let angleIndex = 0;
 
     function selectProduct(key) {
-      currentProductKey = key;
       const item = catalog[key];
       viewer.src = item.model;
-      variantLabel.textContent = item.label;
       noteDisplay.textContent = item.note;
 
-      // Build variant buttons dynamically
       sizeButtons.innerHTML = "";
       let defaultIdx = item.variants.findIndex(v => v.default);
       if (defaultIdx === -1) defaultIdx = 0;
 
       item.variants.forEach((v, idx) => {
         const btn = document.createElement("button");
-        btn.className = "size-btn" + (idx === defaultIdx ? " active" : "");
+        btn.className = "btn" + (idx === defaultIdx ? " active" : "");
         btn.textContent = v.name;
         btn.onclick = () => applyVariant(v, btn);
         sizeButtons.appendChild(btn);
@@ -194,23 +203,49 @@
     function applyVariant(variant, btnElement) {
       currentVariant = variant;
       viewer.scale = variant.scale;
-      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#sizeButtons .btn").forEach(b => b.classList.remove("active"));
       if (btnElement) btnElement.classList.add("active");
-      updateDimensionText();
+      updateReadout();
     }
 
-    function updateDimensionText() {
-      const orientText = isVertical ? "Vertical (Upright)" : "Horizontal (Flat)";
-      dimDisplay.innerHTML = `Dimensions: <span>${currentVariant.dims}</span> | <span>${orientText}</span>`;
+    function updateOrientation() {
+      const roll = isVertical ? 90 : 0;
+      const yaw = snapAngles[angleIndex];
+      viewer.orientation = `${roll}deg ${yaw}deg 0deg`;
+      angleBtn.textContent = `📐 Edge Angle: ${yaw}°`;
+      orientBtn.textContent = isVertical ? "↻ Vertical" : "↻ Horizontal";
+      updateReadout();
+    }
+
+    function snapEdgeAngle() {
+      angleIndex = (angleIndex + 1) % snapAngles.length;
+      updateOrientation();
     }
 
     function toggleOrientation() {
       isVertical = !isVertical;
-      viewer.orientation = isVertical ? "0deg 0deg 90deg" : "0deg 0deg 0deg";
-      updateDimensionText();
+      updateOrientation();
     }
 
-    // Initialize default product on load
+    function toggleSurfaceMode() {
+      isWallEdge = !isWallEdge;
+      viewer.setAttribute("ar-placement", isWallEdge ? "wall" : "floor");
+      surfaceBtn.textContent = isWallEdge ? "Stick to Wall/Edge" : "Floor / Ground";
+      surfaceBtn.style.borderColor = isWallEdge ? "#ff6b00" : "#444";
+    }
+
+    function lockToCenter() {
+      viewer.cameraTarget = "0m 0m 0m";
+      viewer.cameraOrbit = "45deg 65deg auto";
+      viewer.fieldOfView = "auto";
+    }
+
+    function updateReadout() {
+      const modeLabel = isVertical ? "Upright" : "Flat";
+      dimDisplay.innerHTML = `Specs: <span>${currentVariant.dims}</span> | <span>${modeLabel} (${snapAngles[angleIndex]}°)</span>`;
+    }
+
+    // Load default product
     selectProduct("rebar");
   </script>
 
