@@ -31,20 +31,20 @@
     .dim-row span { color: #ff9800; font-weight: bold; }
     .note-text { font-size: 11px; color: #aaa; margin-top: 4px; }
 
-    /* Floating Camera Quick-Actions */
-    .viewer-tools {
-      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 8px; width: 94%; max-width: 440px; justify-content: center;
-    }
+    /* Direct AR Launch Button (Must be direct child of model-viewer) */
     .ar-btn {
-      flex: 2; background: #007bff; color: white; border: none; border-radius: 25px;
-      padding: 12px 16px; font-size: 14px; font-weight: bold;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer;
+      position: absolute; bottom: 14px; left: 14px; right: 125px;
+      background: #007bff; color: white; border: none; border-radius: 25px;
+      padding: 12px 14px; font-size: 14px; font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer; z-index: 10;
     }
+
+    /* Separate Lock Center Button */
     .center-btn {
-      flex: 1; background: rgba(25, 25, 25, 0.9); color: white; border: 1px solid #666;
-      border-radius: 25px; padding: 12px 10px; font-size: 13px; font-weight: bold;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer;
+      position: absolute; bottom: 14px; right: 14px; width: 105px;
+      background: rgba(25, 25, 25, 0.92); color: white; border: 1px solid #666;
+      border-radius: 25px; padding: 12px 8px; font-size: 13px; font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); cursor: pointer; z-index: 10;
     }
 
     /* Bottom Control Panel */
@@ -93,14 +93,14 @@
     shadow-intensity="1"
     alt="Structural Hardware 3D Model">
 
-    <div class="viewer-tools">
-      <button slot="ar-button" class="ar-btn">
-        📷 Tap Point on Ground (1:1 AR)
-      </button>
-      <button type="button" class="center-btn" onclick="lockToCenter()">
-        🎯 Lock Center
-      </button>
-    </div>
+    <!-- Direct child slot so mobile AR launches properly -->
+    <button slot="ar-button" class="ar-btn">
+      📷 Place on Ground (1:1 AR)
+    </button>
+
+    <button type="button" class="center-btn" onclick="lockToCenter()">
+      🎯 Center
+    </button>
   </model-viewer>
 
   <!-- Bottom Cut-Length & Edge Alignment Controls -->
@@ -119,8 +119,8 @@
       </div>
     </div>
 
-    <div class="hint" id="arHint">
-      In AR: Aim target ring at ground/edge & tap to place • Drag to slide along edge
+    <div class="hint">
+      Open in Chrome (Android) or Safari (iOS) • Tap blue button for camera AR
     </div>
   </div>
 
@@ -133,51 +133,50 @@
     const surfaceBtn = document.getElementById('surfaceBtn');
     const orientBtn = document.getElementById('orientBtn');
 
-    // Heavy Structural Catalog Only
     const catalog = {
       rebar: {
         model: "rebar.gltf",
-        note: "Grade 40 / 60 Deformed Bar • Ideal for slab & column layout check",
-        variants: [
+        note: "Grade 40 / 60 Deformed Bar • Slab & column layout check",
+        variants: new Array(
           { name: "2m", dims: "L: 2.0m | Dia: 16mm", scale: "0.15 0.15 0.333" },
           { name: "4m", dims: "L: 4.0m | Dia: 16mm", scale: "0.15 0.15 0.667" },
           { name: "6m", dims: "L: 6.0m | Dia: 16mm", scale: "0.15 0.15 1.0", default: true },
           { name: "9m", dims: "L: 9.0m | Dia: 16mm", scale: "0.15 0.15 1.5" },
           { name: "12m", dims: "L: 12.0m | Dia: 16mm", scale: "0.15 0.15 2.0" }
-        ]
+        )
       },
       sheetpile: {
         model: "rebar.gltf",
         note: "U-Type Steel Sheet Pile • 400mm effective width per pile",
-        variants: [
+        variants: new Array(
           { name: "6m", dims: "L: 6.0m | W: 0.40m", scale: "3.2 0.8 1.0", default: true },
           { name: "9m", dims: "L: 9.0m | W: 0.40m", scale: "3.2 0.8 1.5" },
           { name: "12m", dims: "L: 12.0m | W: 0.40m", scale: "3.2 0.8 2.0" }
-        ]
+        )
       },
       ibeam: {
         model: "rebar.gltf",
         note: "Wide-Flange Structural Steel Beam • 200mm × 100mm profile",
-        variants: [
+        variants: new Array(
           { name: "3m", dims: "L: 3.0m | H: 0.20m", scale: "0.8 1.6 0.5" },
           { name: "6m", dims: "L: 6.0m | H: 0.20m", scale: "0.8 1.6 1.0", default: true },
           { name: "9m", dims: "L: 9.0m | H: 0.20m", scale: "0.8 1.6 1.5" }
-        ]
+        )
       },
       pipe: {
         model: "rebar.gltf",
         note: "Schedule 40 Heavy-Duty Pipe • 110mm (4-inch) outer diameter",
-        variants: [
+        variants: new Array(
           { name: "3m", dims: "L: 3.0m | Dia: 110mm", scale: "0.88 0.88 0.5" },
           { name: "6m", dims: "L: 6.0m | Dia: 110mm", scale: "0.88 0.88 1.0", default: true }
-        ]
+        )
       }
     };
 
     let currentVariant = null;
     let isVertical = false;
     let isWallEdge = false;
-    const snapAngles =;
+    const snapAngles = new Array(0, 45, 90, 135);
     let angleIndex = 0;
 
     function selectProduct(key) {
@@ -197,7 +196,7 @@
         sizeButtons.appendChild(btn);
       });
 
-      applyVariant(item.variants[defaultIdx], sizeButtons.children[defaultIdx]);
+      applyVariant(item.variants[defaultIdx], sizeButtons.item(defaultIdx));
     }
 
     function applyVariant(variant, btnElement) {
@@ -210,7 +209,7 @@
 
     function updateOrientation() {
       const roll = isVertical ? 90 : 0;
-      const yaw = snapAngles[angleIndex];
+      const yaw = snapAngles.at(angleIndex);
       viewer.orientation = `${roll}deg ${yaw}deg 0deg`;
       angleBtn.textContent = `📐 Edge Angle: ${yaw}°`;
       orientBtn.textContent = isVertical ? "↻ Vertical" : "↻ Horizontal";
@@ -242,10 +241,9 @@
 
     function updateReadout() {
       const modeLabel = isVertical ? "Upright" : "Flat";
-      dimDisplay.innerHTML = `Specs: <span>${currentVariant.dims}</span> | <span>${modeLabel} (${snapAngles[angleIndex]}°)</span>`;
+      dimDisplay.innerHTML = `Specs: <span>${currentVariant.dims}</span> | <span>${modeLabel} (${snapAngles.at(angleIndex)}°)</span>`;
     }
 
-    // Load default product
     selectProduct("rebar");
   </script>
 
