@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hardware AR - Rebar Prototype</title>
-  <script type="module" src=https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js
-"></script>
+  <script type="module" src="https://googleapis.com"></script>
   <style>
     body { margin: 0; font-family: sans-serif; background: #f4f4f4; }
-    model-viewer { width: 100vw; height: 85vh; background-color: #e0e0e0; }
+    model-viewer { width: 100vw; height: 85vh; background-color: #e0e0e0; display: block; }
     .controls {
       height: 15vh; display: flex; align-items: center; justify-content: space-around;
       background: #1e1e1e; color: white; padding: 0 15px;
@@ -23,21 +22,20 @@
 
   <model-viewer 
     id="rebarViewer"
-    src="https://modelviewer.dev/shared-assets/models/Astronaut.glb
-" 
+    src="rebar.glb" 
     ar 
     ar-modes="webxr scene-viewer quick-look" 
     ar-scale="fixed"
     ar-placement="floor"
     camera-controls 
     shadow-intensity="1"
-    alt="3D Hardware Prototype">
+    alt="16mm Steel Rebar">
   </model-viewer>
 
   <div class="controls">
     <div>
-      <strong>AR Prototype Test</strong><br>
-      <small>Tap AR icon to place on floor</small>
+      <strong>16mm Deformed Rebar</strong><br>
+      <small>Length: 6.0m | True Scale</small>
     </div>
     <button onclick="toggleOrientation()">Flip Vertical / Horizontal</button>
   </div>
